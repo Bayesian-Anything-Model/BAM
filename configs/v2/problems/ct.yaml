@@ -1,0 +1,8 @@
+# arXiv:2503.08915v4, Section 5.2: 512x512, 51 angles, sigma=1e-4.
+# Select noise=ct as well to apply the measurement noise below.
+name: tomography
+noise_type: gaussian
+angles: 51
+sigma_y: 0.0
+normalize: true
+parallel_computation: false # sequential angles limit memory at 512x512

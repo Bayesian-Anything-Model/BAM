@@ -1,0 +1,8 @@
+# arXiv:2503.08915v4, Table 5. Use data.im_size=128 for training patches.
+# Table 5 states 0.01; Section 5.2 instead states 1e-4 "as in training".
+name: tomography
+noise_type: gaussian
+angles: 10
+sigma_y: 0.01
+normalize: true
+parallel_computation: false

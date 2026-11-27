@@ -1,0 +1,71 @@
+lr_cram: 1e-4
+lr_disc: 1e-4
+acc_step: 1
+save_model_steps: 1
+epochs: 10000
+used_gradient_clipping: True
+max_norm: 1.5
+weight_decay_disc: 0.001
+weight_decay: 0.001
+gp_weight: 1e-1
+used_gp: False
+num_eval_batches: 3
+interval_epoch_eval: 1
+interval_epoch_save: 1
+validation: True
+
+steps_lpips: 100
+steps_cs: 20
+epoch_mse: 100
+steps_l1: 100
+steps_disc: 1600000
+disc_step_start: 1600000
+gen_disc_step_start: 1650000
+steps_feats: 100
+steps_feats_stop: 5000
+steps_mse: 50000000
+steps_cm: 20
+steps_lagrangian: 5000
+
+# Only SI/LSD is active. The old discrete CM path is intentionally disabled.
+consistency_loss: lagrangian
+used_lagrangian_loss: True
+used_tangent_loss: False
+
+# Diagonal FM and off-diagonal LSD weights.
+lagrangian_diag_weight: 1.0e-2
+lagrangian_weight: 1.0e-2
+lagrangian_min_time_gap: 1.0e-4
+lagrangian_offdiag_loss_cap: 10.0
+lagrangian_offdiag_cap_mode: soft # soft, hard, none
+
+lagrangian_offdiag_prob: 0.5  # MODIFIED FOR FINETUNING
+
+# Auxiliary losses.
+mse_weight: 0e0
+alpha_mse: 0.2
+cs_weight: 0e0
+l1_weight: 0e0
+ijepa_feats_weight: 0
+feats_weight: 0e0
+cm_weight: 0e0
+lpips_weight: 1e-1
+disc_weight: 1e-1
+
+contrast_weight: 0.01    # MODIFIED FOR FINETUNING
+steps_contrast: 5000
+contrast_margin: 0.01
+contrast_std_floor: 0.02
+
+ssim_weight: 0.0
+steps_ssim: 5000
+ssim_window_size: 11
+ssim_sigma: 1.5
+
+channel_norm_weight: 0.0
+steps_channel_norm: 5000
+channel_norm_eps: 1.0e-6
+channel_norm_one_sided: false
+
+used_features: True
+used_ijepa_feats_loss: False

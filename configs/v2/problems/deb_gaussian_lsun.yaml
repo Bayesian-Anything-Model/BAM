@@ -1,0 +1,7 @@
+# arXiv:2507.02686v1, Appendix B.3: LSUN bedroom anisotropic Gaussian.
+# Circular convolution; DDRM bandwidth order is [horizontal, vertical].
+name: deblurring_gaussian_lsun
+kernel_name: gaussian_lsun
+sigma_kernel: [20.0, 1.0]  # [sigma_x, sigma_y], standard deviations in pixels
+kernel_size: 9
+random_sigma: false

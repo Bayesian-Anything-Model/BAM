@@ -1,0 +1,12 @@
+
+name: LSDIR
+used_yt: True
+im_size: 1024
+im_channels: 3
+im_transform: True
+num_workers: 1
+test_batch_size: 1
+train_batch_size: 12
+is_random_sampler: True
+number_sample_per_epoch: 1600 # 46801
+max_data:

@@ -1,0 +1,101 @@
+##############################################################################################
+#################################     SAMPLE CONFIG FILE     #################################
+##############################################################################################
+
+defaults:
+  - problems: sr    # deb, sr, inp, compressed_sensing, demosaic
+  - noise: gaussian
+  - data: afhq                 # ffhq, celeba, celeba_hq, imagenet, cifar10, cifar100, lsun, hq-50k
+  - discriminator: dino_disc    # cond_disc / patch_disc / dino_disc
+  - logs: trigo_logs            # simple_log, cram_logs, trigo_logs
+  - train: trigo_train          # this file is updated below for SI/LSD
+  - diffusion: trigo_diffusion  # reused for common scalar fields, but scheduler is SI
+  - model: trigo                # keep your existing model config unless you rename it
+  - features: dino              # dino, ijepa
+  - solver:
+  - _self_
+  - override hydra/hydra_logging: disabled
+  - override hydra/job_logging: disabled
+
+hydra:
+  output_subdir: null
+  run:
+    dir: .
+
+# General-problem training. These names match problems/general_config.yaml.
+# If omitted, the trainer can infer the same list from cfg.problems.{deb,sr,inp,demosaic}.name.
+list_problems: [deblurring, super_resolution_bicubic, inpainting, demosaicing]
+problem_weights: [0.4, 0.4, 0.1, 0.1]
+eval_problem: super_resolution_bicubic
+
+setup:
+  root:
+  name_dataset: div2k
+  save_date:
+  seed: 12348
+  resumed_date:
+  run_date: 2026-05-29
+  results_name: si_lsd_deb_b16
+  version: si_lsd
+  rank: 0
+  local_rank: 0
+  world_size: 1
+  distributed: False
+  use_solver: True
+  save_code: True
+  ckpt_type: ema # ema, full, bestlpips
+  resumed_ckpt_path: checkpoints
+  resumed_ckpt_name: BAM_ckpt.pth
+  used_gain: False
+
+# Compatibility block. The current SI/LSD code does not use the old discrete CM path.
+consistency:
+  num_cs_step: 1
+  tau: 0.3
+  cm_eps: 0.1
+  eps_cm_max: 0.2
+  eps_cm_min: 0.05
+
+# SI-specific fields. These are read directly by SIScheduler and StackedJointPhysics.
+diffusion:
+  t_min: 0.0
+  t_max: 1.0
+  t_eps: 0.0001
+
+conditioning:
+  # Partial y corruption replacing the old gamma mechanism.
+  # y_t = a_y(t) y_data + b_y(t) eps_y,
+  # a_y(t) = 1 - (1 - y_signal_min) t,
+  # b_y(t) = y_noise_max t.
+  # At t=1: y_1 = y_signal_min y_data + y_noise_max eps_y.
+  # For a terminal match to old gamma, use:
+  #   y_signal_min = cos(gamma*pi/2)
+  #   y_noise_max  = sin(gamma*pi/2)*sigma_data
+  y_signal_min: 0.70710678
+  y_noise_max: 0.070710678
+
+  # Input normalization in StackedJointPhysics. Start with fixed normalization;
+  # switch to time_dependent if one branch dominates at specific times.
+  input_normalization: fixed   # fixed, time_dependent, none
+  prox_input_is_normalized: true
+  x_input_scale: ${diffusion.sigma_data}
+  y_input_scale: ${diffusion.sigma_data}
+  velocity_output_scale: ${diffusion.sigma_data}
+  normalization_eps: 0.000001
+  ram_noise_reduce: mean
+  ram_noise_level: min
+
+  # Used only when input_normalization=time_dependent.
+  x_data_scale: ${diffusion.sigma_data}
+  x_noise_scale: ${diffusion.sigma_data}
+  y_data_scale: ${diffusion.sigma_data}
+
+train:
+  resume: True
+  thresold_time_gate: 0.5
+  lagrangian_offdiag_prob: 0.25
+
+integrate_velocity:
+  method: euler
+
+status: train # debugging, train, eval, save, all

@@ -1,0 +1,9 @@
+name: deblurring                    
+resample_kernel: true   # fresh kernel per synthetic observation/image in evaluation
+kernel_name: gaussian   # gaussian / motion / uniform / gaussian_motion_uniform / general
+sigma_kernel: 3.0       # for gaussian kernel and it is also used to compute the kernel size  1 imagenet and lsun
+sigma_kernel_min: 3.0   # for gaussian kernel, the minimum value of sigma when random_sigma is True
+sigma_kernel_max: 8.0   # for gaussian kernel, the maximum value of sigma
+kernel_size: 61         # for motion kernel
+random_sigma: True     # for gaussian kernel, if True, the sigma is randomly sampled from (sigma_kernel_min, sigma_kernel_max)
+kernel_list: ["gaussian", "motion"]  # list of kernels to be used when kernel_name is "general"

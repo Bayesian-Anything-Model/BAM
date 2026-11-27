@@ -1,0 +1,110 @@
+##############################################################################################
+############################  BAM baseline training (paper setup)  ###########################
+##############################################################################################
+# Settings of the run that produced the released checkpoint bam_baseline_2026-07-31.pth:
+# mixed training set (4KLSDB x2, HQ-50K, DIV2K, FFHQ-512, LSDIR > 1K), 512x512 crops, five
+# problem families sampled per batch, 8 GPUs x batch 10.
+#
+#   from the public RAM weights:      python v2_train_bam_general.py --config-name config_bam_train
+#   fine-tune the released checkpoint: add  train.resume=true setup.resumed_ckpt_path=checkpoints \
+#                                           setup.resumed_ckpt_name=bam_baseline_2026-07-31.pth
+# See README.md for the full commands.
+
+defaults:
+  - problems: general_config
+  - noise: gaussian
+  - data: mixed
+  - discriminator: dino_disc
+  - logs: trigo_logs
+  - train: trigo_train
+  - diffusion: trigo_diffusion
+  - model: trigo
+  - features: dino
+  - solver:
+  - _self_
+  - override hydra/hydra_logging: disabled
+  - override hydra/job_logging: disabled
+
+hydra:
+  output_subdir: null
+  run:
+    dir: .
+
+# Deblurring draws Gaussian (sigma in [1, 6]) or 61x61 motion kernels.
+problems:
+  deb:
+    kernel_name: general
+    kernel_list: [gaussian, motion]
+
+# Registered physics names (see problems/general_config.yaml) and their sampling weights.
+list_problems: [deblurring, super_resolution_bicubic, inpainting, demosaicing, compressed_sensing]
+problem_weights: [0.3, 0.25, 0.15, 0.15, 0.15]
+eval_problem: super_resolution_bicubic
+
+setup:
+  root:
+  allow_shape_mismatch_resume: true
+  name_dataset: mixed
+  save_date:
+  seed: 12348
+  resumed_date:
+  run_date:
+  results_name: bam_baseline
+  version: si_lsd
+  rank: 0
+  local_rank: 0
+  world_size: 1
+  distributed: False
+  use_solver: True
+  save_code: True
+  ckpt_type: bestlpips # ema, full, bestlpips, bestpsnr
+  resumed_ckpt_path:   # folder of the checkpoint to resume from (train.resume=true)
+  resumed_ckpt_name:   # file name inside resumed_ckpt_path
+  used_gain: False
+
+consistency:
+  num_cs_step: 1
+  tau: 0.3
+  cm_eps: 0.1
+  eps_cm_max: 0.2
+  eps_cm_min: 0.05
+
+diffusion:
+  t_min: 0.0
+  t_max: 1.0
+  t_eps: 0.0001
+
+conditioning:
+  # Measurement interpolant y_t = a_y(t) y + b_y(t) eps_y with
+  # a_y(t) = 1 - (1 - y_signal_min) t and b_y(t) = y_noise_max t.
+  y_signal_min: 0.70710678
+  y_noise_max: 0.070710678
+  input_normalization: fixed   # fixed, time_dependent, none
+  prox_input_is_normalized: true
+  x_input_scale: ${diffusion.sigma_data}
+  y_input_scale: ${diffusion.sigma_data}
+  velocity_output_scale: ${diffusion.sigma_data}
+  normalization_eps: 0.000001
+  ram_noise_reduce: mean
+  ram_noise_level: min
+  x_data_scale: ${diffusion.sigma_data}
+  x_noise_scale: ${diffusion.sigma_data}
+  y_data_scale: ${diffusion.sigma_data}
+
+train:
+  resume: False                 # False: start from the public RAM weights (downloaded from mterris/ram)
+  lr_cram: 0.00025
+  steps_disc: 1100000
+  disc_step_start: 1100000
+  gen_disc_step_start: 1150000
+  lagrangian_offdiag_prob: 0.25
+  contrast_weight: 0.01
+  thresold_time_gate: 0.5
+
+logs:
+  used_wandb: False             # set to true (and WANDB_API_KEY) to log to Weights & Biases
+
+integrate_velocity:
+  method: euler
+
+status: train # debugging, train, eval, save, all

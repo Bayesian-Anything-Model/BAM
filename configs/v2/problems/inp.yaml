@@ -1,0 +1,6 @@
+name: inpainting 
+type: random_mask #box_mask / center_mask / random_mask
+mask_position: random  # center_squared / rectangle_centered / random
+mask_prop: 0.45
+mask_rate: 0.8
+random: False

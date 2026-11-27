@@ -1,0 +1,11 @@
+name: LSUN # imagenet_256_train, imagenet_256_val
+used_yt: True
+im_size: 256
+im_channels: 3
+im_transform: True
+num_workers: 1
+test_batch_size: 1
+train_batch_size: 40
+is_random_sampler: True
+number_sample_per_epoch: 20000 # 46801
+max_data:

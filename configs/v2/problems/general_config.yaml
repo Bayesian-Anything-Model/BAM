@@ -1,0 +1,83 @@
+sr:
+  name: super_resolution_bicubic
+  noise_type: gaussian
+
+  random: true
+  downscaling_factors: [4, 8]
+  downscaling_probs: [0.6, 0.4]
+
+  downscaling_factor: 4
+  downscaling_factor_eval: 4
+
+deb:
+  name: deblurring                    
+  kernel_name: gaussian   # gaussian / motion / uniform / gaussian_motion_uniform / general
+  sigma_kernel: 3.0       # for gaussian kernel and it is also used to compute the kernel size
+  sigma_kernel_min: 1.0   # for gaussian kernel, the minimum value of sigma when random_sigma is True
+  sigma_kernel_max: 6.0   # for gaussian kernel, the maximum value of sigma
+  kernel_size: 61         # for motion kernel
+  random_sigma: True     # for gaussian kernel, if True, the sigma is randomly sampled from (sigma_kernel_min, sigma_kernel_max)
+  kernel_list: ["gaussian"]  # list of kernels to be used when kernel_name is "general"
+
+# Fixed Gaussian operators; ImageNet follows the supplied central-row kernel.
+# Opt in through list_problems and matching problem_weights.
+# Use the bank keys below to select the 5x5 and 25x25 ImageNet blurs separately.
+deb_gaussian_imagenet:
+  name: deblurring_gaussian_imagenet
+  kernel_name: gaussian_imagenet
+  sigma_kernel: 10.0     # std in exp(-0.5*x**2/std); acts as variance
+  kernel_size: 5
+  random_sigma: false
+
+deb_gaussian_imagenet_25:
+  name: deblurring_gaussian_imagenet
+  kernel_name: gaussian_imagenet
+  sigma_kernel: 10.0     # std in exp(-0.5*x**2/std); acts as variance
+  kernel_size: 25
+  random_sigma: false
+
+deb_gaussian_lsun:
+  name: deblurring_gaussian_lsun
+  kernel_name: gaussian_lsun
+  sigma_kernel: [20.0, 1.0]  # [sigma_x, sigma_y] in pixels
+  kernel_size: 9
+  random_sigma: false
+
+inp:
+  name: inpainting 
+  type: random_mask #box_mask / center_mask / random_mask
+  mask_position: random  # center_squared / rectangle_centered / random
+  mask_prop: 0.45
+  mask_rate: 0.8
+  random: False
+
+jpeg:
+  name: jpeg
+  jpeg_quality: 10
+  sigma_JPEG: 0.01  # [0,1] units; Gaussian noise BEFORE JPEG quantization
+
+demosaic:
+  name: demosaicing
+
+cs:
+  name: compressed_sensing
+  noise_type: gaussian
+
+  # Exact measurement count. When null:
+  # m = round(m_ratio * C * H * W)
+  m: null
+  m_ratio: 0.25
+
+  backend: structured
+  n_layers: 1
+
+  random: true
+  rng_seed: 2026
+
+ct:
+  name: tomography
+  noise_type: gaussian
+  angles: 51
+  sigma_y: 0.0001
+  normalize: true
+  parallel_computation: false # sequential angles limit memory at 512x512

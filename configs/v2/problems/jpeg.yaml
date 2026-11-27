@@ -1,0 +1,6 @@
+# UD2M configs/imagenet_configs_jpeg.yaml: QF=10, sigma=0.01 on [0,1].
+# Requested observation: decode(encode(x + Gaussian noise)); noise BEFORE rounding.
+# RAM uses the rounding-relaxed color/chroma operator and its true adjoint.
+name: jpeg
+jpeg_quality: 10
+sigma_JPEG: 0.01  # becomes 0.02 in BAM's [-1,1] image coordinates

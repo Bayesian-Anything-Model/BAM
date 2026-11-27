@@ -1,0 +1,9 @@
+name: dino
+return_feats: True
+out_feats_channels: 1
+out_feats_length: 1024
+name_feats: "pooler"  # "hidden_pooler_output", "hidden", "pooler"
+resize_to:
+normalize_embeddings: True
+model_name: "vit_large_patch16_dinov3.lvd1689m" 
+version: v3

@@ -1,0 +1,24 @@
+name: compressed_sensing
+noise_type: gaussian
+
+# Number of measurements.
+# When null:
+#   m = round(m_ratio * C * H * W)
+m: null
+m_ratio: 0.25
+
+# Recommended for large images.
+# Options implemented in forward_models.py:
+#   structured
+#   dense
+backend: structured
+n_layers: 1.0
+
+# Sampling/evaluation should normally use one reproducible sensing operator.
+random: false
+rng_seed: 12348
+
+# Used only with backend: dense.
+channelwise: false
+dense_max_entries: 100000000
+allow_large_dense: false

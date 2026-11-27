@@ -1,0 +1,10 @@
+verbose: False
+used_wandb: True
+wandb_project_name: BAM_NOVA
+wandb_run_name: trigocram_run
+visualize_grads: False
+save_progressive: True
+save_images: True
+log_interval: 10
+interval_image_logs: 200
+wandb_log_interval: 50

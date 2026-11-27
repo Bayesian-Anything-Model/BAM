@@ -1,0 +1,9 @@
+P_mean: -1
+P_std: 1.6
+sigma_data: 0.1
+num_timesteps: 1000
+num_steps: 5 
+skip_type: quad   # uniform, quad, log, logSNR
+sigma_min: 0.002
+sigma_max: 80
+rho: 7

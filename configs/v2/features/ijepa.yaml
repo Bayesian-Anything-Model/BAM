@@ -1,0 +1,8 @@
+name: ijepa
+return_feats: True
+out_feats_channels: 1
+out_feats_length: 1408
+resize_to:
+normalize_embeddings: False
+model_name: "facebook/ijepa_vitg16_22k" 
+version:

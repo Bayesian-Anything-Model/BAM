@@ -1,0 +1,7 @@
+consistency_training: True
+ckpt_name: ckpt_v06
+ckpt_resumed_name: ckpt_v06
+ema_decay: 0.9999
+finetune_layers: [] # ["up3", "up2", "up1", "m_tail"]  #["m_head", "pool1", "pool2", "pool3", "up3", "up2", "up1", "m_tail"]
+t_emb_dim: 256
+stacked_op_gated_fusion: True

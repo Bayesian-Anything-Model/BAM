@@ -1,0 +1,3 @@
+# Optional additions for DeepInv's native LIDC-IDRI DICOM loader.
+pydicom>=3.0
+pandas>=2.0

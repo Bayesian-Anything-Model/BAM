@@ -1,0 +1,6 @@
+# ImageNet: supplied gaussian_kernel behavior, nonzero central row only.
+name: deblurring_gaussian_imagenet
+kernel_name: gaussian_imagenet
+sigma_kernel: 10.0      # std argument in exp(-0.5*x**2/std); acts as variance
+kernel_size: 25
+random_sigma: false

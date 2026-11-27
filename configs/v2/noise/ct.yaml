@@ -1,0 +1,9 @@
+type: gaussian
+sigma_y: ${problems.sigma_y}
+sigma_min: ${problems.sigma_y}
+sigma_max: ${problems.sigma_y}
+sigma_data: 0.1
+eps_data: 0.2
+gamma: 0.1
+factor_sigma: 1
+used_gain: false

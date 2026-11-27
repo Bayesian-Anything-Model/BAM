@@ -1,0 +1,3 @@
+name: super_resolution_bicubic 
+noise_type: gaussian   # gaussian / poisson / none                     
+downscaling_factor: 4

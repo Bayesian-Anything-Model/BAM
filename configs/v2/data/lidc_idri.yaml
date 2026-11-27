@@ -1,0 +1,14 @@
+name: LIDC-IDRI
+root: ${oc.env:DATASETS_PATH,./data}/LIDC-IDRI
+used_yt: true
+im_size: 512 # native evaluation size; use 128 for paper training crops
+im_channels: 1
+im_transform: true # HU lung window -> [0,1] (paper) -> [-1,1] (BAM)
+split_seed: 1234
+split_ratios: [0.95, 0.04, 0.01] # train / val / test, random slices (Appendix A)
+num_workers: 4
+test_batch_size: 1
+train_batch_size: 8
+is_random_sampler: true
+number_sample_per_epoch: 5000
+max_data: null

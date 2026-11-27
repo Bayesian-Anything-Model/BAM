@@ -1,0 +1,7 @@
+name: patch_disc
+im_channels: 3
+out_channels: 3
+kernels: [5,5,5,5]
+conv_channels: [64, 128, 256]
+strides: [2,2,2,1]
+paddings: [1,1,1,1]

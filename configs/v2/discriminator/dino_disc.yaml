@@ -1,0 +1,10 @@
+name: dino_disc
+dino_ckpt_path: dino_vit_small_patch8_224.pth
+ks: 9
+key_depths: [2, 5, 8, 11]
+norm_type: bn
+using_spec_norm: True
+norm_eps: 1e-6
+recipe: S_8
+reduction: mean   # Options: "mean" or "sum"
+loss_name: hinge_d_loss # Options: "softplus_d_loss" or "hinge_d_loss"

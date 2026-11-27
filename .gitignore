@@ -1,0 +1,43 @@
+# Generated outputs, local data, and model weights
+results*/
+/logs/
+wandb/
+BAM_backups/
+*checkpoints*/
+dino/
+from_JZ/
+fid_audit/
+outputs/
+runs/
+*.zip
+*.tar*
+*.pth
+*.pt
+*.ckpt
+*.pkl
+*.npy
+*.npz
+*.png
+*.jpg
+*.jpeg
+*.dcm
+*.out
+*.err
+*.log
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.venv/
+.vscode/
+# Only the maintained sampling entry point belongs in this branch.
+/sample*.py
+!/sample_BAM.py
+# Local sampling runs also live under tests/.
+/tests/*
+!/tests/test_*.py
+debug_consistency_flow/
+BAM_debug_backups/

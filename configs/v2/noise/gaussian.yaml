@@ -1,0 +1,9 @@
+sigma_y: 0.00
+sigma_max: 0.00
+sigma_data: 0.1
+eps_data: 0.2
+gamma: 0.1
+factor_sigma: 1
+sigma_min: 0.00
+type: gaussian   
+used_gain: True
