@@ -270,7 +270,7 @@ These experiments need their own checkpoints. They are not covered by the releas
 
 ## Acknowledgements and license
 
-BAM builds on CRAM (Kemajou Mbakam, Spence and Pereyra, *Learning few-step posterior samplers by
+BAM builds on UD2M (Kemajou Mbakam, Spence and Pereyra, *Learning few-step posterior samplers by
 unfolding and distillation of diffusion models*, arXiv:2507.02686, 2025) and on RAM (Terris et al.,
 *Reconstruct Anything Model*, [matthieutrs/ram](https://github.com/matthieutrs/ram)). The motion
 kernels come from [LeviBorodenko/motionblur](https://github.com/LeviBorodenko/motionblur), and the
