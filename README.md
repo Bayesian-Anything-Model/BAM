@@ -6,7 +6,7 @@
 
 [![arXiv](https://img.shields.io/badge/arXiv-2609.39660-b31b1b)](https://arxiv.org/abs/2609.39660)
 [![Project page](https://img.shields.io/badge/Project-page-1f6feb)](https://bayesian-anything-model.github.io/)
-[![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 </div>
 
@@ -276,5 +276,5 @@ unfolding and distillation of diffusion models*, arXiv:2507.02686, 2025) and on 
 kernels come from [LeviBorodenko/motionblur](https://github.com/LeviBorodenko/motionblur), and the
 adversarial loss uses [DINO](https://github.com/facebookresearch/dino) features.
 
-The code is released under the Apache 2.0 license ([LICENSE](LICENSE)). The bundled RAM code keeps its
+The code is released under the MIT license ([LICENSE](LICENSE)). The bundled RAM code keeps its
 BSD 3-Clause license ([model_ram/ram/LICENSE](model_ram/ram/LICENSE)).
