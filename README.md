@@ -6,6 +6,7 @@
 
 [![arXiv](https://img.shields.io/badge/arXiv-2609.39660-b31b1b)](https://arxiv.org/abs/2609.39660)
 [![Project page](https://img.shields.io/badge/Project-page-1f6feb)](https://bayesian-anything-model.github.io/)
+[![Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-demo-yellow)](https://huggingface.co/spaces/Alesun/bam-demo)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 <a href="https://bayesian-anything-model.github.io/"><img src="assets/teaser.webp" width="100%" alt="Animated before/after comparison of observations and BAM posterior samples: super-resolution, Gaussian deblurring, inpainting, JPEG restoration and blind motion deblurring"></a>
@@ -97,6 +98,8 @@ Each file holds the model weights (`model_state_dict`) and the training step cou
 optimizer state. It loads with `torch.load(..., weights_only=True)`.
 
 ## Quick start: restore an image
+
+To try BAM without installing anything, use the [Hugging Face demo](https://huggingface.co/spaces/Alesun/bam-demo).
 
 `sample_BAM.py` simulates a noisy measurement $y = Ax + \sigma_y n$ of a clean image with the chosen
 operator and draws posterior samples from BAM:
