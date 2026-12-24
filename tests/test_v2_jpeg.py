@@ -97,7 +97,7 @@ def test_stacked_ram_uses_linearization_and_supports_gradients():
 @pytest.mark.parametrize("name", ["config", "config_sample"])
 def test_hydra_and_general_problem_bank(name):
     with initialize_config_dir(version_base=None, config_dir=str(ROOT / "configs/v2")):
-        cfg = compose(config_name=name, overrides=["problems=jpeg", "data.im_size=32"])
+        cfg = compose(config_name=name, overrides=["problems=jpeg", "data=ffhq", "data.im_size=32"])
     bank = OmegaConf.load(ROOT / "configs/v2/problems/general_config.yaml")
     assert bank.jpeg == cfg.problems
     physics = get_physics_model(cfg.problems.name, cfg, "cpu")

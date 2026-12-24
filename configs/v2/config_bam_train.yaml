@@ -1,13 +1,13 @@
 ##############################################################################################
 ############################  BAM baseline training (paper setup)  ###########################
 ##############################################################################################
-# Settings of the run that produced the released checkpoint bam_baseline_2026-07-31.pth:
+# Settings of the run that produced the released checkpoint BAM_ckpt.pth:
 # mixed training set (4KLSDB x2, HQ-50K, DIV2K, FFHQ-512, LSDIR > 1K), 512x512 crops, five
 # problem families sampled per batch, 8 GPUs x batch 10.
 #
 #   from the public RAM weights:      python v2_train_bam_general.py --config-name config_bam_train
 #   fine-tune the released checkpoint: add  train.resume=true setup.resumed_ckpt_path=checkpoints \
-#                                           setup.resumed_ckpt_name=bam_baseline_2026-07-31.pth
+#                                           setup.resumed_ckpt_name=BAM_ckpt.pth
 # See README.md for the full commands.
 
 defaults:

@@ -7,7 +7,7 @@
 #   bash scripts/reproduce_paper_tables.sh [DATASET ...]      # default: ffhq afhq div2k lsun
 #
 # Environment (see README.md): DATASETS_PATH, and optionally
-#   CKPT       checkpoint (default checkpoints/bam_baseline_2026-07-31.pth)
+#   CKPT       checkpoint (default checkpoints/BAM_ckpt.pth)
 #   OUT        results root (default results)
 #   PROBLEMS   space-separated subset of "deb sr inp demosaic compressed_sensing"
 #   NOISE      space-separated subset of "0.05 0.025" (paper sigma_y, images in [0, 1])
@@ -20,7 +20,7 @@ export PYTHONPATH="$REPO/model_ram/ram${PYTHONPATH:+:$PYTHONPATH}"
 : "${DATASETS_PATH:?set DATASETS_PATH to the folder that contains FFHQ/, AFHQ/, DIV2K/ and LSUN/}"
 export DATASETS_PATH
 
-CKPT=${CKPT:-checkpoints/bam_baseline_2026-07-31.pth}
+CKPT=${CKPT:-checkpoints/BAM_ckpt.pth}
 OUT=${OUT:-results}
 PROBLEMS=${PROBLEMS:-"deb sr inp demosaic compressed_sensing"}
 NOISE=${NOISE:-"0.05 0.025"}

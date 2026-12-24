@@ -6,8 +6,27 @@ The reference is [arXiv:2503.08915v4](https://arxiv.org/html/2503.08915v4).
 
 | Preset | Image size | Projection angles | Gaussian standard deviation |
 | --- | --- | --- | --- |
-| `problems=ct` | 512 | 51 | 0.0001 |
+| `problems=ct` | 512 | 51 | 0.0001 (0.0002 in BAM's coordinates) |
 | `problems=ct_train` | 128 crops | 10 | 0.01 |
+
+Standard deviations are given for images in [0,1], as in the paper. BAM works in [-1,1], where they
+double: `ct.yaml` therefore stores `sigma_y: 2.0e-4`, the value used for the CT results of the paper.
+
+## Sampling with BAM_CT
+
+`BAM_CT.pth` ([Releases page](../../releases/latest)) is the baseline BAM fine-tuned on `problems=ct`.
+After downloading LIDC-IDRI (see below), draw one posterior sample for each of 64 test slices:
+
+```bash
+python sample_BAM.py --config configs/v2/config_sample.yaml \
+  --problem ct --override data=lidc_idri --checkpoint checkpoints/BAM_CT.pth \
+  --sample-mode dataset --num-samples 64 --batch-size 16 \
+  --sigma-y 0.0002 --timesteps "[0.98,0.85,0.5]" \
+  --save-clean --save-y --out-dir results/results_CT
+```
+
+For the posterior mean and standard deviation of a single slice (64 draws, as in the paper's figure),
+use `--sample-mode single --single-index 0`. The test slices depend on which CT series are downloaded.
 
 Select `data=lidc_idri noise=ct` alongside the problem preset. `noise=ct`
 resolves its noise level from `problems.sigma_y`; ordinary `noise=gaussian`
@@ -67,7 +86,8 @@ implementation. The download script needs only Python's standard library;
 
 `configs/v2/data/lidc_idri.yaml` points to `$DATASETS_PATH/LIDC-IDRI`.
 It loads single-channel float images, applies DICOM rescale slope/intercept,
-clips HU to [-1200,800], then maps to [0,1]. It uses a seeded 95%/4%/1%
+clips HU to [-1200,800], maps to [0,1], then to BAM's [-1,1]
+(`data.im_transform=true`). It uses a seeded 95%/4%/1%
 random **slice** split, matching Appendix A's procedure; the authors' actual
 split seed/indices are not supplied. Patients can therefore occur in multiple
 splits. `get_datasets(cfg, "val")` and `get_datasets(cfg, "test")` select distinct
@@ -80,11 +100,11 @@ For existing Hydra entry points, the evaluation overrides are:
 data=lidc_idri problems=ct noise=ct
 ```
 
-For a fixed CT operator in general BAM training, select:
+To fine-tune the baseline on CT, as for `BAM_CT.pth` (512x512 slices, 51 angles), add these overrides
+to the fine-tuning command of the [README](README.md#training):
 
 ```text
-data=lidc_idri data.im_size=128 problems=ct_train noise=ct
-list_problems=[tomography] problem_weights=[1.0] eval_problem=tomography
+data=lidc_idri problems=ct list_problems=[ct] problem_weights=[1.0] eval_problem=ct
 ```
 
 These configure the inverse problem, not a reproduction of RAM's training
@@ -93,10 +113,8 @@ conditioning from `A(x)`; it does not draw the fixed Gaussian observation
 noise in the training loop. `physics(x)` simulates the noisy CT measurement;
 `physics.A(x)` is noiseless. Use a CT-trained checkpoint for meaningful BAM
 sampling; RGB-only finetuning does not train RAM's grayscale heads.
-The dataset defaults to the paper's [0,1] coordinates. Existing BAM training
-losses/visualizations that assume [-1,1] need `data.im_transform=true`; this
-changes image coordinates, so measurement noise must also be rescaled if
-comparing to the paper. RGB perceptual/discriminator losses are not CT metrics.
+With `data.im_transform=false` the dataset returns [0,1] images; the measurement
+noise must then be halved to match the paper. RGB perceptual/discriminator losses are not CT metrics.
 
 Validation: `python -m pytest tests/test_v2_ct.py -q` checks the true adjoint,
 Gaussian noise, double-backward JVP, stacked physics, DICOM HU preprocessing,

@@ -16,13 +16,13 @@ operator $A$ is an input of the network, so one model covers many operators and 
 likelihood approximation, no guidance weight and no task-specific retraining. BAM builds on the
 [Reconstruct Anything Model (RAM)](https://github.com/matthieutrs/ram) backbone.
 
-This repository contains the training and sampling code, the released baseline checkpoint and the
-scripts that reproduce the BAM results of the paper.
+This repository contains the training and sampling code, the released checkpoints (baseline, JPEG and CT)
+and the scripts that reproduce the BAM results of the paper.
 
 ## Contents
 
 - [Installation](#installation)
-- [Checkpoint](#checkpoint)
+- [Checkpoints](#checkpoints)
 - [Quick start: restore an image](#quick-start-restore-an-image)
 - [Reproducing the paper tables](#reproducing-the-paper-tables)
 - [Training](#training)
@@ -35,7 +35,7 @@ scripts that reproduce the BAM results of the paper.
 Tested with Python 3.12, PyTorch 2.11 and CUDA 12.6 on NVIDIA H100 GPUs.
 
 ```bash
-git clone <this repository> BAM && cd BAM
+git clone https://github.com/Bayesian-Anything-Model/BAM.git && cd BAM
 python3.12 -m venv .venv && source .venv/bin/activate
 # PyTorch for your CUDA driver (see https://pytorch.org/get-started/locally/), e.g. CUDA 12.6:
 pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu126
@@ -50,18 +50,32 @@ export PYTHONPATH="$PWD/model_ram/ram${PYTHONPATH:+:$PYTHONPATH}"
 export DATASETS_PATH=/path/to/datasets      # see "Datasets" below
 ```
 
-## Checkpoint
+## Checkpoints
 
-Download `bam_baseline_2026-07-31.pth` (160 MB) from the
-[Releases page](../../releases/latest) and put it in `checkpoints/`:
+The [Releases page](../../releases/latest) has three checkpoints of 160 MB each:
+
+| File | Use | Training step |
+| :--- | :--- | :--- |
+| `BAM_ckpt.pth` | baseline BAM: all the problems of the table below | 144,007 |
+| `BAM_JPEG.pth` | JPEG restoration, fine-tuned from the baseline on FFHQ | 189,264 |
+| `BAM_CT.pth` | sparse-view CT, fine-tuned from the baseline on LIDC-IDRI | 167,083 |
+
+Download them into `checkpoints/` and check them:
 
 ```bash
-mkdir -p checkpoints
-# move the downloaded file to checkpoints/bam_baseline_2026-07-31.pth, then check it:
-echo "3ad3e1a2758abd035e1efb7269ec8f2c9524779b99bbbc2886a8b59c7b8346d9  checkpoints/bam_baseline_2026-07-31.pth" | sha256sum -c
+mkdir -p checkpoints && cd checkpoints
+for f in BAM_ckpt BAM_JPEG BAM_CT; do
+  wget https://github.com/Bayesian-Anything-Model/BAM/releases/latest/download/$f.pth
+done
+sha256sum -c <<EOF
+3ad3e1a2758abd035e1efb7269ec8f2c9524779b99bbbc2886a8b59c7b8346d9  BAM_ckpt.pth
+85920b1964a63ed8f6ba3f765d87fd037402be6dde291845c357ae43bc7ec231  BAM_JPEG.pth
+5ba1c607047e6ddcd469be1151686e0197e37a18da5bf40977b645666a9cec56  BAM_CT.pth
+EOF
+cd ..
 ```
 
-This is the **baseline BAM** of the paper: a single network trained jointly on all the problems below,
+`BAM_ckpt.pth` is the **baseline BAM** of the paper: a single network trained jointly on all the problems below,
 with measurement noise $\sigma_y \in [0, 0.05]$ (images in $[0, 1]$), on 512×512 crops of a mixed
 corpus of natural images (4KLSDB, HQ-50K, DIV2K, FFHQ-512 and LSDIR). It works at any resolution.
 
@@ -74,8 +88,8 @@ corpus of natural images (4KLSDB, HQ-50K, DIV2K, FFHQ-512 and LSDIR). It works a
 | Demosaicing | `demosaic` | Bayer colour filter array |
 | Compressed sensing | `compressed_sensing` | structured random operator, 25% of the measurements |
 
-The file holds the model weights (`model_state_dict`) and the training step counters (epoch 287,
-step 144,007), without optimizer state. It loads with `torch.load(..., weights_only=True)`.
+Each file holds the model weights (`model_state_dict`) and the training step counters, without
+optimizer state. It loads with `torch.load(..., weights_only=True)`.
 
 ## Quick start: restore an image
 
@@ -85,7 +99,7 @@ operator and draws posterior samples from BAM:
 ```bash
 python sample_BAM.py \
   --config configs/v2/config_sample.yaml --problem sr --override data=div2k \
-  --checkpoint checkpoints/bam_baseline_2026-07-31.pth \
+  --checkpoint checkpoints/BAM_ckpt.pth \
   --image-path my_image.png --keep-native-size \
   --num-samples 8 --batch-size 1 \
   --sigma-y 0.1 --timesteps "[0.85,0.8,0.5]" \
@@ -148,7 +162,7 @@ paper's values (`scripts/paper_reference.json`). A single setting of the script 
 ```bash
 python sample_BAM.py --repo-root . --config configs/v2/config_sample.yaml \
   --problem deb --override data=ffhq \
-  --checkpoint checkpoints/bam_baseline_2026-07-31.pth \
+  --checkpoint checkpoints/BAM_ckpt.pth \
   --sample-mode dataset --num-samples 64 --batch-size 16 \
   --sigma-y 0.1 --timesteps "[0.85,0.8,0.5]" --crop-origin 256 256 --lpips-net vgg \
   --save-clean --save-y --max-grid-images 16 \
@@ -217,7 +231,7 @@ BAM-FT models continue from the baseline for 16 hours on 2 H100 GPUs per dataset
 ```bash
 torchrun --nproc_per_node=2 v2_train_bam_general.py --config-name config_bam_train \
   train.resume=true setup.resumed_ckpt_path=checkpoints \
-  setup.resumed_ckpt_name=bam_baseline_2026-07-31.pth \
+  setup.resumed_ckpt_name=BAM_ckpt.pth \
   data=ffhq
 ```
 
@@ -238,10 +252,26 @@ batch of 80), as a sequence of resumed runs that ended with the settings of
 
 ## Other experiments
 
-- [CT.md](CT.md): sparse-view CT on LIDC-IDRI (data download, fine-tuning and sampling).
-- JPEG restoration: `--problem jpeg` (`configs/v2/problems/jpeg.yaml`).
+**Sparse-view CT** on LIDC-IDRI uses `BAM_CT.pth`. [CT.md](CT.md) covers the data download, sampling
+and fine-tuning.
 
-These experiments need their own checkpoints. They are not covered by the released baseline.
+**JPEG restoration** uses `BAM_JPEG.pth`. This example restores the first 64 FFHQ test images at quality
+factor 10, with noise of standard deviation 0.01 (images in [0, 1]) added before compression
+(`configs/v2/problems/jpeg.yaml`):
+
+```bash
+python sample_BAM.py --config configs/v2/config_sample.yaml \
+  --problem jpeg --override data=ffhq --checkpoint checkpoints/BAM_JPEG.pth \
+  --sample-mode dataset --num-samples 64 --batch-size 16 \
+  --sigma-y 0.1 --timesteps "[0.85,0.8,0.5]" --lpips-net vgg \
+  --save-clean --save-y --out-dir results/results_FFHQ_JPEG
+```
+
+On these 64 images, `BAM_JPEG.pth` reaches 31.05 dB PSNR and 0.235 LPIPS, against 30.95 dB and 0.236 in
+the paper: the released file was trained slightly longer than the one behind the paper's table.
+
+To fine-tune the baseline on JPEG, use the fine-tuning command above with
+`data=ffhq problems=jpeg list_problems=[jpeg] problem_weights=[1.0] eval_problem=jpeg`.
 
 ## Repository layout
 
@@ -259,12 +289,12 @@ These experiments need their own checkpoints. They are not covered by the releas
 ## Citation
 
 ```bibtex
-@article{spagnoletti2026bam,
-  title   = {{BAM}! {B}ayesian Anything Model: a foundation model for generative computational imaging},
-  author  = {Spagnoletti, Alessio and Kemajou Mbakam, Charlesquin and Spence, Jonathan and
-             Almansa, Andr{\'e}s and Pereyra, Marcelo},
-  journal = {arXiv preprint arXiv:2609.39660},
-  year    = {2026}
+@inproceedings{spagnoletti2026bam,
+  title     = {{BAM!} {B}ayesian {A}nything {M}odel: a foundation model for generative computational imaging},
+  author    = {Spagnoletti, Alessio and Kemajou Mbakam, Charlesquin and Spence, Jonathan and
+               Almansa, Andr{\'e}s and Pereyra, Marcelo},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
 }
 ```
 
@@ -276,5 +306,5 @@ unfolding and distillation of diffusion models*, arXiv:2507.02686, 2025) and on 
 kernels come from [LeviBorodenko/motionblur](https://github.com/LeviBorodenko/motionblur), and the
 adversarial loss uses [DINO](https://github.com/facebookresearch/dino) features.
 
-The code is released under the MIT license ([LICENSE](LICENSE)). The bundled RAM code keeps its
+The code and the checkpoints are released under the MIT license ([LICENSE](LICENSE)). The bundled RAM code keeps its
 BSD 3-Clause license ([model_ram/ram/LICENSE](model_ram/ram/LICENSE)).

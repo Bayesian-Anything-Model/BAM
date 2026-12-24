@@ -27,7 +27,7 @@ def config(preset="ct"):
         ])
 
 
-@pytest.mark.parametrize("preset,angles,sigma", [("ct", 51, 1e-4), ("ct_train", 10, 0.01)])
+@pytest.mark.parametrize("preset,angles,sigma", [("ct", 51, 2e-4), ("ct_train", 10, 0.01)])
 def test_ct_physics(preset, angles, sigma):
     cfg = config(preset)
     assert cfg.noise.sigma_y == sigma
@@ -92,6 +92,7 @@ def test_dicom_loading_and_splits(tmp_path):
         writer.writerow(["CT", "LIDC-IDRI-0001", "scan"])
     cfg = config()
     cfg.data.root = str(tmp_path)
+    cfg.data.im_transform = False
     datasets = [get_datasets(cfg, s) for s in ("train", "val", "test")]
     assert [len(d) for d in datasets] == [95, 4, 1]
     assert len(set.union(*(set(d.indices) for d in datasets))) == 100

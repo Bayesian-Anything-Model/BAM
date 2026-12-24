@@ -3,6 +3,6 @@
 name: tomography
 noise_type: gaussian
 angles: 51
-sigma_y: 0.0
+sigma_y: 2.0e-4  # paper: 1e-4 on [0,1] images, i.e. 2e-4 in BAM's [-1,1] coordinates
 normalize: true
 parallel_computation: false # sequential angles limit memory at 512x512
