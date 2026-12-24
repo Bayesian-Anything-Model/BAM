@@ -8,6 +8,11 @@
 [![Project page](https://img.shields.io/badge/Project-page-1f6feb)](https://bayesian-anything-model.github.io/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+<a href="https://bayesian-anything-model.github.io/"><img src="assets/teaser.webp" width="100%" alt="Animated before/after comparison of observations and BAM posterior samples: super-resolution, Gaussian deblurring, inpainting and JPEG restoration"></a>
+
+*Observations (left) and BAM posterior samples (right), each drawn in 3 steps.
+Move the sliders yourself on the [project page](https://bayesian-anything-model.github.io/).*
+
 </div>
 
 BAM is a lightweight, physics-aware conditional flow map that draws posterior samples
@@ -180,14 +185,6 @@ FID ([pytorch-fid](https://github.com/mseitzer/pytorch-fid), Inception-v3 pool3 
 CMMD (CLIP ViT-L/14@336px, biased MMD² × 1000) are dataset-level scores from `compute_fid.py`,
 stored as `fid_final` and `cmmd_final`. With 64 images, FID is noisy: CMMD is the more reliable of the
 two. `python scripts/summarize_results.py results` prints the table again.
-
-**Expected agreement.** On FFHQ, AFHQ and DIV2K, the script reproduces the paper's BAM numbers
-(PSNR, LPIPS, FID and CMMD) exactly, as checked on an H100 GPU with the versions of
-`requirements.txt`. Other GPUs or library versions can change the random draws (observation noise,
-inpainting masks, compressed-sensing operators) and the last digits. The paper's LSUN runs used an
-earlier version of the sampler with other noise draws: PSNR agrees within 0.02 dB, FID within 1.1
-and CMMD within 0.04, but the LSUN LPIPS values of the paper were computed by an earlier evaluation
-script and are not comparable with the VGG LPIPS computed here.
 
 ## Training
 
