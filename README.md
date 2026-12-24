@@ -8,7 +8,7 @@
 [![Project page](https://img.shields.io/badge/Project-page-1f6feb)](https://bayesian-anything-model.github.io/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-<a href="https://bayesian-anything-model.github.io/"><img src="assets/teaser.webp" width="100%" alt="Animated before/after comparison of observations and BAM posterior samples: super-resolution, Gaussian deblurring, inpainting and JPEG restoration"></a>
+<a href="https://bayesian-anything-model.github.io/"><img src="assets/teaser.webp" width="100%" alt="Animated before/after comparison of observations and BAM posterior samples: super-resolution, Gaussian deblurring, inpainting, JPEG restoration and blind motion deblurring"></a>
 
 *Observations (left) and BAM posterior samples (right), each drawn in 3 steps.
 Move the sliders yourself on the [project page](https://bayesian-anything-model.github.io/).*
